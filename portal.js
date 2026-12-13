@@ -4,19 +4,19 @@ const fmt=(date,opt)=>date.toLocaleDateString('en-US',opt)
 const inbox='info@buildassistai.com'
 const pdf='<a href="./NuStack-Investor-NDA.pdf" target="_blank" rel="noopener">Open fillable NDA (PDF)</a>'
 const download='<a href="./NuStack-Investor-NDA.pdf" download>Download NDA</a>'
-const ndaSteps='<p>Initial pages 1–4 and sign page 5. If a firm is participating, its authorized representative must also initial and sign separately. Save a copy for your records.</p><p>We’ll arrange private return and countersignature before discussing the pitch deck. Please keep signed documents and ID photos out of email.</p>'
+const ndaSteps='<p>Initial pages 1–4 and sign page 5. If a firm is participating, its authorized representative must also initial and sign separately. Save a copy for your records.</p><p>Use Schedule a meeting to sign online and attach your driver’s license or state ID. NuStack will review and countersign separately. Please keep ID photos out of email.</p>'
 const textOfNDA=agreement.map(([title,items],i)=>'<details><summary>'+ (i+1) +' / '+title+'</summary>'+items.map(([heading,p])=>(heading?'<h3>'+heading+'</h3>':'')+p.split('\n').map(x=>'<p>'+x+'</p>').join('')).join('')+(i<4?'<p class="note">Initial this page in the PDF.</p>':parties.map(r=>'<h3>'+r+'</h3>').join(''))+'</details>').join('')
 const nextIcon='<svg width="18" height="18" viewBox="0 0 20 20"><path d="m7 5 5 5-5 5"/></svg>'
 const previousIcon=nextIcon.replace('m7 5 5 5-5 5','m12 5-5 5 5 5')
 let state={},focusBefore
-function clear(){state.controller?.abort();state={};bodyView.replaceChildren();actions.replaceChildren()}
+function clear(){clearTimeout(state.timer);if(state.preview)URL.revokeObjectURL(state.preview);state.controller?.abort();state={};bodyView.replaceChildren();actions.replaceChildren()}
 function closeModal(){dialog.close();clear();focusBefore?.focus({preventScroll:true})}
 $('#close').onclick=closeModal
 dialog.oncancel=e=>{e.preventDefault();closeModal()}
 dialog.onclick=e=>{if(e.target===dialog)closeModal()}
 function panel(kind,title,html,buttons){
  if(!dialog.open)focusBefore=document.activeElement
- $('#category').textContent=typeof kind==='number'?'Meeting request  /  '+kind+' of 2':kind
+ $('#category').textContent=typeof kind==='number'?'Meeting request  /  '+kind+' of 3':kind
  bodyView.innerHTML='<h2 tabindex="-1" id="title">'+title+'</h2>'+html
  actions.replaceChildren()
  for(const [i,[name,fn]] of buttons.entries()){
@@ -32,11 +32,11 @@ function previewNDA(){
  panel('NuStack Energy Inc.','Investor NDA','<div class="row ndalinks">'+pdf+download+'</div>'+ndaSteps+'<article>'+textOfNDA+'</article>',[['Close',closeModal],['Schedule a meeting',start]])
 }
 $('#nda').onclick=previewNDA
-$('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<p>When you send a meeting request, we use your name, email, optional firm and preferred time to respond and coordinate a meeting. FormSubmit forwards these details to '+inbox+' and retains submissions for 30 days. You can also contact us directly by email.</p><h3>Documents and identification</h3><p>Complete the PDF on your device. This site does not receive completed agreements or photos of identification. We arrange document return separately.</p><h3>Site access</h3><p>GitHub Pages hosts this site and may record connection information. We use no advertising trackers.</p>',[['Close',closeModal]])
+$('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<h3>Meeting requests</h3><p>NuStack Energy Inc. uses your contact details and requested time to coordinate a meeting. We use your signed agreement and photo ID to review your identity before sharing confidential material.</p><h3>Documents and identification</h3><p>Your photo is resized on this device. When you send your request, our intake service attaches it to the signed PDF. The owner can access and download the encrypted submission through a private inbox. Records remain there until the owner deletes them.</p><p>For access or deletion requests, contact <a href="mailto:'+inbox+'">'+inbox+'</a>. Do not email sensitive documents.</p><h3>Site access</h3><p>GitHub Pages hosts this site and may record connection information. We use no advertising trackers.</p>',[['Close',closeModal]])
 $('.faq').onclick=()=>panel('Investor relations','Investor FAQ',[
- ['How do I request a meeting?','Choose a preferred time in U.S. Central time and send your contact details. We’ll confirm availability by email.'],
+ ['How do I request a meeting?','Choose a preferred time in U.S. Central time and enter your contact details. Sign the NDA and attach a photo of your driver’s license or state ID. We’ll confirm availability by email.'],
  ['When can I see the pitch deck?','We discuss approved materials privately once all required signatures, identity checks and disclosure approvals are in place.'],
- ['How do I sign the NDA?','Open the fillable PDF, initial pages 1–4 and sign page 5. We’ll arrange a private way to return your copy. '+pdf],
+ ['How do I sign the NDA?','Select Sign NDA after entering your details. Initial pages 1–4, then sign page 5 and attach your ID. If you name a firm, you must also have authority to sign for it. '+pdf],
  ['Can I invite a partner or adviser?','Request approval before including anyone else. Additional attendees may need their own NDA.'],
  ['Is this a NuStack facility?','The animation is a fictional illustration. It shows no actual NuStack facility or technical design.']
 ].map(([q,a],i)=>'<details '+(!i?'open':'')+'><summary>'+q+'</summary><p>'+a+'</p></details>').join(''),[['Close',closeModal],['Schedule a meeting',start]])
@@ -86,49 +86,168 @@ function paint(){
  }
  actions.lastChild.disabled=!state.time
 }
+const intakeURL='https://nustack-intake.indigoturaco.chatgpt.site'
+const submitForm=()=>$('dialog form').requestSubmit()
+const escapeText=s=>{const el=document.createElement('span');el.textContent=s;return el.innerHTML}
+const letters=/^[A-Za-zÀ-ÖØ-öø-ÿ]{1,8}$/
+const printable=/^[\x20-\x7e\u00a0-\u00ff’“”–—]*$/
+function validate(el,ok,msg){
+ el.setCustomValidity(ok?'':msg)
+ if(!ok)el.reportValidity()
+ return ok
+}
 function details(){
- panel(2,'Investor details','<p>'+when()+'</p><form method="post"><label>Full name<input required name="person" maxlength="90" autocomplete="name"></label><label>Email address<input required type="email" name="email" maxlength="150" autocomplete="email"></label><label>Investment firm (optional)<input name="firm" maxlength="120" autocomplete="organization"></label><input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden><button type="submit" hidden></button></form><p class="note">FormSubmit forwards your details and preferred time to '+inbox+'. We require a signed NDA before discussing the deck. '+pdf+'</p><p id="result" role="status" aria-live="polite"></p><p class="alternative"><a id="direct" href="mailto:'+inbox+'">Use your email app instead</a></p>',[['Back',calendar],['Send request',()=>$('form').requestSubmit()]])
- const f=$('form'),inputs=f.elements,session=state
- for(const k of Object.keys(session.values))inputs[k].value=session.values[k]
- function collect(){
-   const values={name:inputs.person.value.trim(),email:inputs.email.value.trim(),firm:inputs.firm.value.trim(),time:when()}
-   $('#direct').href='mailto:'+inbox+'?subject=NuStack%20Energy%20meeting%20request&body='+encodeURIComponent(['I would like to request a 30-minute meeting.',values.time,values.name,values.email,values.firm].join('\n'))
-   state.values={person:values.name,email:values.email,firm:values.firm}
-   return values
+ panel(2,'Investor details','<p>'+when()+'</p><form method="post"><label>Full name<input required name="person" minlength="2" maxlength="70" autocomplete="name"></label><label>Email address<input required type="email" name="email" maxlength="120" autocomplete="email"></label><label>Phone number<input required type="tel" name="phone" maxlength="25" autocomplete="tel"></label><label>Investment firm (optional)<input name="firm" maxlength="86" autocomplete="organization"></label><button type="submit" hidden></button></form><p class="note">We’ll fill in your NDA with these details. Have a photo of your driver’s license or state ID ready for the signature page.</p><p class="hint" id="connection" role="status">Checking the private inbox…</p>',[['Back',calendar],['Sign NDA',submitForm]])
+ const connection=$('#connection'),session=state
+ fetch(intakeURL+'/api/ticket',{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)}).then(async res=>{
+  const data=await res.json()
+  if(!res.ok||!data.ticket)throw Error()
+  if(session===state&&!session.ticket)session.ticket=data.ticket
+  connection.textContent='Private inbox connected.'
+ }).catch(()=>{connection.className='error';connection.textContent='Connection unavailable. We’ll retry when you send your request.'})
+ const f=$('dialog form'),inputs=f.elements
+ for(const [k,v] of Object.entries(state.values))inputs[k].value=v
+ function collect(){state.values=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,v.trim()]))}
+ f.oninput=e=>{e.target.setCustomValidity('');collect()}
+ f.onsubmit=e=>{
+  e.preventDefault();collect()
+  const {person,email,phone,firm}=state.values
+  if(!validate(inputs.person,person.length>1&&printable.test(person),'Enter your full name using Latin letters for the PDF.'))return
+  if(!validate(inputs.email,/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email),'Enter a complete email address.'))return
+  if(!validate(inputs.phone,/^\+?[0-9(). \-]{7,25}$/.test(phone)&&/^\d{7,15}$/.test(phone.replace(/\D/g,'')),'Enter a phone number with 7 to 15 digits.'))return
+  if(!validate(inputs.firm,printable.test(firm),'Use Latin letters for the firm name in the PDF.'))return
+  const basis=JSON.stringify([state.values,when()])
+  if(basis!==state.basis){
+   if(state.preview)URL.revokeObjectURL(state.preview)
+   Object.assign(state,{basis,initials:['','','',''],firmInitials:firm?['','','','']:[],signature:'',firmSignature:'',title:'',authorized:false,consent:false,attach:false,kind:'Driver’s license',photo:null,preview:null,ticket:state.basis?null:state.ticket})
+  }
+  review(0)
  }
- f.oninput=()=>{inputs.person.setCustomValidity('');collect()}
- collect()
- f.onsubmit=async e=>{
-   e.preventDefault()
-   if(session.controller||session!==state||inputs._honey.value)return
-   const data=collect()
-   if(!data.name){inputs.person.setCustomValidity('Enter your full name.');inputs.person.reportValidity();return}
-   const ctrl=session.controller=new AbortController()
-   const abort=setTimeout(()=>ctrl.abort(),18000)
-   const buttons=[...actions.children,...f.elements]
-   buttons.forEach(el=>el.disabled=true)
-   const status=$('#result')
-   status.textContent='Sending your request…'
-   try{
-     const res=await fetch('https://formsubmit.co/ajax/'+inbox,{
-       method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-       credentials:'omit',signal:ctrl.signal,
-       body:JSON.stringify({name:data.name,email:data.email,firm:data.firm||'Individual',preferred_time:data.time,_subject:'NuStack Energy | Investor meeting request',_template:'table'})
-     })
-     const response=await res.json()
-     if(!res.ok||String(response.success)!=='true'||/activat|confirm your email/i.test(response.message||''))throw Error('Unconfirmed')
-     if(session===state)finish()
-   }catch{
-     if(session!==state)return
-     status.className='error'
-     status.textContent='We couldn’t confirm delivery. Please use the email link below to send your request directly.'
-     buttons.forEach(el=>el.disabled=false)
-     status.scrollIntoView({block:'nearest'})
-   }finally{clearTimeout(abort);session.controller=null}
+}
+function prefill(){
+ const {person,email,phone,firm}=state.values
+ return '<div class="note prefill">'+[['Full name',person],['Email address',email],['Phone number',phone],['Investment firm',firm||'Individual investor']].map(([k,v])=>'<b>'+k+'</b><span>'+escapeText(v)+'</span>').join('')+'</div>'
+}
+function review(i){
+ const [title,terms]=agreement[i],firm=!!state.values.firm,last=i===4
+ const text=terms.map(([heading,p])=>(heading?'<h3>'+heading+'</h3>':'')+p.split('\n').map(line=>'<p>'+line+'</p>').join('')).join('')
+ const steps='<div class="sheetmark" aria-hidden="true">'+agreement.map((a,n)=>'<span class="'+(n<=i?'read':'')+'"></span>').join('')+'</div>'
+ const init='<label>Your initials · Page '+(i+1)+'<input id="initial" required maxlength="8" autocapitalize="characters"></label>'+(firm?'<label>Firm representative’s initials<input id="firmInitial" required maxlength="8" autocapitalize="characters"></label>':'')
+ panel('Sign NDA  /  Page '+(i+1)+' of 5',title,steps+(i===0||last?'<p>'+when()+'</p>'+prefill():'')+'<article class="sheet">'+text+'</article><form class="signline" method="post" autocomplete="off">'+(last?signatureBlock():init)+'<button type="submit" hidden></button></form><p id="result" role="status"></p>',[['Back',()=>i===0?details():review(i-1)],[last?'Send Request':i===3?'Continue to sign':'Next page',submitForm]])
+ const f=$('dialog form')
+ if(last){wireSignature(f);return}
+ const fields=[['#initial',state.initials]]
+ if(firm)fields.push(['#firmInitial',state.firmInitials])
+ for(const [id,list] of fields){
+  const input=$(id);input.value=list[i]
+  input.oninput=()=>{list[i]=input.value.trim();input.setCustomValidity('')}
  }
+ f.onsubmit=e=>{
+  e.preventDefault()
+  for(const [id,list] of fields){
+   list[i]=$(id).value.trim()
+   if(!validate($(id),letters.test(list[i]),'Enter your initials using letters only.'))return
+  }
+  review(i+1)
+ }
+}
+function signatureBlock(){
+ return '<h3>Personal signature</h3><label>Type your full name to sign<input required id="signature" class="ink" maxlength="70"></label>'+
+ (state.values.firm?'<h3>Firm signature</h3><label>Your title at '+escapeText(state.values.firm)+'<input id="titleAtFirm" required maxlength="45"></label><label>Type your full name to sign for the firm<input required id="firmSignature" class="ink" maxlength="70"></label><label class="check"><input type="checkbox" id="authorized" required>I am authorized to sign for this firm.</label>':'')+
+ '<label class="check"><input type="checkbox" id="consent" required>I have read the NDA, agree to its terms and adopt my typed name as my electronic signature in each capacity shown above.</label>'+
+ '<div class="idphoto"><label>Driver’s license or state ID<select id="kind"><option>Driver’s license</option><option>State ID</option></select></label><label>Upload a photo of the front<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">JPG, PNG or WebP · Up to 12 MB</p><img id="preview" alt="Selected ID" hidden><p class="hint" id="imageStatus" role="status"></p><label class="check"><input type="checkbox" required id="attach">Attach this photo to my signed PDF for NuStack’s private review.</label></div>'+
+ '<p class="legal">Your signed PDF and ID go to NuStack’s private inbox. NuStack will review and countersign separately. <a href="'+intakeURL+'/signudoc-license.txt" target="_blank" rel="noopener">SignuDoc license</a></p>'
+}
+async function compressPhoto(file){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error()
+ const image=await createImageBitmap(file)
+ try{
+  const ratio=Math.min(1,1600/Math.max(image.width,image.height)),canvas=document.createElement('canvas')
+  canvas.width=Math.round(image.width*ratio);canvas.height=Math.round(image.height*ratio)
+  if(Math.min(canvas.width,canvas.height)<160)throw Error()
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height)
+  const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.88))
+  if(!jpeg||jpeg.size>2100000)throw Error()
+  return jpeg
+ }finally{image.close()}
+}
+function wireSignature(f){
+ const s=state,button=actions.lastChild
+ const controls={signature:'signature',firmSignature:'firmSignature',titleAtFirm:'title',authorized:'authorized',consent:'consent',attach:'attach',kind:'kind'}
+ const photo=$('#photo'),preview=$('#preview'),msg=$('#imageStatus')
+ function refresh(){
+  button.disabled=!!s.controller||!s.photo||!s.consent||!s.attach||!s.signature||(!!s.values.firm&&(!s.authorized||!s.title||!s.firmSignature))
+  if(s.preview){preview.src=s.preview;preview.hidden=false;msg.textContent='Photo ready to attach.'}
+ }
+ for(const [id,k] of Object.entries(controls)){
+  const el=$('#'+id);if(!el)continue
+  const prop=el.type==='checkbox'?'checked':'value'
+  el[prop]=s[k]
+  el.oninput=()=>{el.setCustomValidity('');s[k]=prop==='checked'?el.checked:el.value.trim();refresh()}
+ }
+ photo.onchange=async()=>{
+  if(!photo.files.length)return
+  if(s.preview)URL.revokeObjectURL(s.preview)
+  s.preview=s.photo=null;preview.hidden=true;preview.removeAttribute('src')
+  s.attach=$('#attach').checked=false;msg.className='hint';msg.textContent='Preparing image…';refresh()
+  const file=photo.files[0]
+  try{
+   const blob=await compressPhoto(file)
+   if(state!==s||!f.isConnected||photo.files[0]!==file)return
+   s.photo=blob;s.preview=URL.createObjectURL(blob);refresh()
+  }catch{
+   if(photo.files[0]!==file)return
+   photo.value='';msg.className='error';msg.textContent='Choose a clear JPG, PNG or WebP photo up to 12 MB with both sides at least 160 pixels.'
+  }
+ }
+ f.onsubmit=e=>{
+  e.preventDefault()
+  if(button.disabled||s!==state)return
+  for(const id of ['#signature','#firmSignature'])if($(id)&&!validate($(id),$(id).value.trim()===s.values.person,'Type your full name exactly as it appears above.'))return
+  if(s.values.firm&&!validate($('#titleAtFirm'),printable.test(s.title),'Enter your title using Latin letters.'))return
+  sendMeeting(s,f)
+ }
+ refresh()
+}
+async function sendMeeting(s,f){
+ if(s.controller)return
+ const ctrl=s.controller=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000)
+ const disabled=[...actions.children,...f.elements]
+ disabled.forEach(el=>el.disabled=true)
+ const action=actions.lastChild,status=$('#result')
+ action.textContent='Sending…';status.className='';status.textContent='Saving your signed agreement…'
+ const opts={credentials:'omit',redirect:'error',signal:ctrl.signal,cache:'no-store'}
+ let reason='We couldn’t confirm receipt. Please try again. For help, contact '+inbox+' without attaching ID or documents.'
+ try{
+  if(!s.ticket||+s.ticket.split('.')[1]<Date.now()+1000){
+   const res=await fetch(intakeURL+'/api/ticket',opts)
+   if(!res.ok)throw Error()
+   s.ticket=(await res.json()).ticket
+  }
+  const {person:name,email,phone,firm}=s.values
+  const {title,initials,firmInitials,signature,firmSignature,authorized,consent,attach,time,kind,ticket}=s
+  const day=[s.day.getFullYear(),s.day.getMonth()+1,s.day.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
+  const body=new FormData()
+  body.set('details',JSON.stringify({name,email,phone,firm,title,initials,firmInitials,signature,firmSignature,authorized,consent,attach,day,time,kind,ticket,offset:new Date().getTimezoneOffset(),version:'NuStack-20261213-1'}))
+  body.set('photo',s.photo,'identification.jpg')
+  const res=await fetch(intakeURL+'/api/submit',{...opts,method:'POST',body})
+  const result=await res.json()
+  if(!res.ok||!result.received||result.id!==ticket.split('.')[0]){
+   if(result.error==='expired')s.ticket=null
+   reason=({date:'This date is no longer available. Reopen the calendar and choose a future weekday.',image:'Please select a different ID photo.',fields:'Check your contact details, initials and signatures.',limit:'Too many attempts. Please try again later.',changed:'This request was already received with different details. Contact NuStack before sending again.'})[result.error]||reason
+   throw Error()
+  }
+  if(state===s)finish()
+ }catch{
+  if(state!==s)return
+  disabled.forEach(el=>el.disabled=false);action.textContent='Send Request'
+  status.className='error';status.textContent=reason;status.scrollIntoView({block:'nearest'})
+ }finally{clearTimeout(timer);s.controller=null}
 }
 function finish(){
  const date=when()
  clear()
- panel('Investor relations','Request submitted','<p>We’ll follow up by email to confirm a time.</p><div class="summary">'+date+' · 30 minutes</div><h3>Before the meeting</h3>'+ndaSteps+'<div class="row ndalinks">'+pdf+download+'</div>',[['Done',closeModal]])
+ panel('Meeting request received','Thank you!','<p>One of our team members is looking forward to connecting with you soon!</p><div class="success">'+date+' · 30 minutes</div><p class="hint">We’ll follow up to confirm your time.</p>',[['Done',closeModal]])
+ state.timer=setTimeout(closeModal,7000)
 }
