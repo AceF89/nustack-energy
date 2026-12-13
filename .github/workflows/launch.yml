@@ -1,0 +1,29 @@
+name: Import NuStack public website
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/launch.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and commit the approved public build
+        run: |
+          set -euo pipefail
+          test ! -e index.html
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 2 --max-time 75 -o site.zip 'https://nustack-site-idea-2.indigoturaco.chatgpt.site/nustack-public.zip'
+          echo '15de4b06894800e3ecf53d722e4e44554fae4f59d440c6955a2a1333acdec98e  site.zip' | sha256sum -c -
+          unzip -n site.zip -d "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git add -- .nojekyll *.woff *.txt *.pdf *.js *.mp4 *.png *.html *.webp *.svg *.css
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Launch NuStack Energy investor site with cinematic assembly, meeting form and fillable NDA'
+          git push origin HEAD:main
