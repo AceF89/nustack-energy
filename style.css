@@ -280,3 +280,5 @@ main p{color:#102c48;text-shadow:0 1px 7px #fff}
 article{margin-top:18px}
 #content details h3{color:#103668;font-size:1rem}
 #content .error{color:#9c2022}
+
+.contact-link{font-size:.875rem;font-weight:700;padding:10px 6px;color:#244467}.contact-link:hover{color:#145bf1;text-decoration:none}@media(max-width:760px){.contact-link{font-size:.75rem;padding:9px 5px}.home nav{gap:8px}}

@@ -1,0 +1,8 @@
+
+# Private deployment workspace and generated releases
+ops/
+dist/
+*.enc
+notify-private.json
+credential-recipient-vps.pub
+website.zip
