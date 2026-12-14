@@ -1,7 +1,7 @@
 'use strict'
 const $=s=>document.querySelector(s), dialog=$('dialog'), bodyView=$('#content'), actions=$('#actions')
 const fmt=(date,opt)=>date.toLocaleDateString('en-US',opt)
-const inbox='info@buildassistai.com'
+const inbox='info@nustackenergy.com'
 const pdf='<a href="./NuStack-Investor-NDA.pdf" target="_blank" rel="noopener">Open fillable NDA (PDF)</a>'
 const download='<a href="./NuStack-Investor-NDA.pdf" download>Download NDA</a>'
 const ndaSteps='<p>Initial pages 1–4 and sign page 5. If a firm is participating, its authorized representative must also initial and sign separately. Save a copy for your records.</p><p>Use Schedule a meeting to sign online and attach your driver’s license or state ID. NuStack will review and countersign separately. Please keep ID photos out of email.</p>'
@@ -32,7 +32,7 @@ function previewNDA(){
  panel('NuStack Energy Inc.','Investor NDA','<div class="row ndalinks">'+pdf+download+'</div>'+ndaSteps+'<article>'+textOfNDA+'</article>',[['Close',closeModal],['Schedule a meeting',start]])
 }
 $('#nda').onclick=previewNDA
-$('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<h3>Meeting requests</h3><p>NuStack Energy Inc. uses your contact details and requested time to coordinate a meeting. We use your signed agreement and photo ID to review your identity before sharing confidential material.</p><h3>Documents and identification</h3><p>Your photo is resized on this device. When you send your request, our intake service attaches it to the signed PDF. The owner can access and download the encrypted submission through a private inbox. Records remain there until the owner deletes them.</p><p>For access or deletion requests, contact <a href="mailto:'+inbox+'">'+inbox+'</a>. Do not email sensitive documents.</p><h3>Site access</h3><p>GitHub Pages hosts this site and may record connection information. We use no advertising trackers.</p>',[['Close',closeModal]])
+$('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<h3>Meeting requests</h3><p>NuStack Energy Inc. uses your contact details and requested time to coordinate a meeting. We use your signed agreement and photo ID to review your identity before sharing confidential material.</p><h3>Documents and identification</h3><p>Your photo is resized on this device. When you send your request, our intake service attaches it to the signed PDF. The owner can access and download the encrypted submission through a private inbox. Records remain there until the owner deletes them.</p><p>For access or deletion requests, contact <a href="mailto:'+inbox+'">'+inbox+'</a>. Do not email sensitive documents.</p><h3>Site access</h3><p>Our VPS hosts this public website and may record connection information. Our separate intake service processes meeting requests and signed documents. We use no advertising trackers.</p>',[['Close',closeModal]])
 $('.faq').onclick=()=>panel('Investor relations','Investor FAQ',[
  ['How do I request a meeting?','Choose a preferred time in U.S. Central time and enter your contact details. Sign the NDA and attach a photo of your driver’s license or state ID. We’ll confirm availability by email.'],
  ['When can I see the pitch deck?','We discuss approved materials privately once all required signatures, identity checks and disclosure approvals are in place.'],
