@@ -1,0 +1,1 @@
+document.querySelectorAll("[data-meeting]").forEach(b=>b.addEventListener("click",start));

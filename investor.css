@@ -1,0 +1,83 @@
+
+#ns-investor-preview{--ns-ink:#102a47;--ns-blue:#0868e8;--ns-muted:#52677e;--ns-line:#dbe5f0;font-family:Arial,Helvetica,sans-serif;color:var(--ns-ink);background:#f7faff;line-height:1.55;overflow-wrap:break-word;color-scheme:light}
+#ns-investor-preview *{box-sizing:border-box}
+#ns-investor-preview h1,#ns-investor-preview h2,#ns-investor-preview h3,#ns-investor-preview p{margin:0}
+#ns-investor-preview button,#ns-investor-preview input,#ns-investor-preview select{font:inherit}
+#ns-investor-preview button{cursor:pointer}
+#ns-investor-preview .ns-previewbar{padding:10px 5%;background:#e9f1fb;color:#3c5774;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#ns-investor-preview .ns-header{padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:22px;background:#fff;border-bottom:1px solid var(--ns-line)}
+#ns-investor-preview .ns-brand{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:700;letter-spacing:-.6px;white-space:nowrap}
+#ns-investor-preview .ns-brand img{width:38px;height:34px;object-fit:contain}
+#ns-investor-preview .ns-nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+#ns-investor-preview .ns-nav button{background:none;border:0;padding:7px 0;color:var(--ns-ink);font-size:13px}
+#ns-investor-preview .ns-nav button:last-child{color:var(--ns-blue);font-weight:700}
+#ns-investor-preview .ns-hero{position:relative;isolation:isolate;background:#09233f;color:white;padding:64px 6% 52px;min-height:500px;display:flex;align-items:center;overflow:hidden}
+#ns-investor-preview .ns-hero-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-3}
+#ns-investor-preview .ns-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,27,50,.96) 0%,rgba(6,27,50,.83) 42%,rgba(6,27,50,.16) 100%);z-index:-2}
+#ns-investor-preview .ns-hero-copy{max-width:540px}
+#ns-investor-preview .ns-eyebrow{text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:2.2px;color:var(--ns-blue);margin-bottom:17px}
+#ns-investor-preview .ns-hero .ns-eyebrow{color:#8ac6ff;display:flex;align-items:center;gap:10px}
+#ns-investor-preview .ns-dot{width:6px;height:6px;border-radius:50%;background:#8ac6ff}
+#ns-investor-preview h1{font-size:clamp(36px,5.6vw,64px);line-height:1.04;letter-spacing:-2.2px;font-weight:700;max-width:620px}
+#ns-investor-preview .ns-hero-copy>p{font-size:17px;line-height:1.65;max-width:430px;color:#d5e5f6;margin-top:24px}
+#ns-investor-preview .ns-action{border:1px solid transparent;background:var(--ns-blue);color:#fff;padding:13px 20px;border-radius:5px;font-size:14px;font-weight:700;min-height:46px}
+#ns-investor-preview .ns-hero .ns-action{margin-top:28px;background:#fff;color:#103b68}
+#ns-investor-preview .ns-hero-bottom{margin-top:31px;color:#b5c9df;font-size:12px}
+#ns-investor-preview .ns-section{padding:58px 6%}
+#ns-investor-preview .ns-section h2{font-size:clamp(26px,3.3vw,37px);line-height:1.16;letter-spacing:-1.1px;font-weight:700;max-width:620px}
+#ns-investor-preview .ns-intro{color:var(--ns-muted);font-size:16px;max-width:620px;margin-top:17px}
+#ns-investor-preview .ns-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:35px}
+#ns-investor-preview .ns-market{border-top:2px solid #b9d5f5;padding-top:20px}
+#ns-investor-preview h3{font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.3px}
+#ns-investor-preview .ns-market p,#ns-investor-preview .ns-principle p{margin-top:12px;font-size:14px;color:var(--ns-muted);line-height:1.7}
+#ns-investor-preview .ns-muted-section{background:#edf3fa;border-block:1px solid var(--ns-line)}
+#ns-investor-preview .ns-principle{background:#fff;padding:26px 24px;border-radius:7px;box-shadow:0 5px 16px rgba(22,52,88,.035)}
+#ns-investor-preview .ns-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#eaf3ff;color:var(--ns-blue);border-radius:7px;margin-bottom:20px}
+#ns-investor-preview .ns-icon svg{width:19px;height:19px}
+#ns-investor-preview .ns-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:34px;border-top:1px solid #c5d6e9}
+#ns-investor-preview .ns-stage{padding:23px 24px 0 0}
+#ns-investor-preview .ns-stage span{font-size:11px;letter-spacing:1.4px;font-weight:700;color:var(--ns-blue);text-transform:uppercase}
+#ns-investor-preview .ns-stage h3{margin:12px 0 10px;font-size:17px}
+#ns-investor-preview .ns-stage p{font-size:14px;color:var(--ns-muted);line-height:1.65}
+#ns-investor-preview .ns-note{font-size:12px;color:var(--ns-muted);margin-top:25px}
+#ns-investor-preview .ns-team{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:30px}
+#ns-investor-preview .ns-person{padding:26px 0;border-top:1px solid #c5d6e9}
+#ns-investor-preview .ns-person .ns-role{font-size:13px;color:var(--ns-blue);margin-top:7px;font-weight:700}
+#ns-investor-preview .ns-person p:last-child{font-size:14px;margin-top:15px;color:var(--ns-muted);max-width:340px}
+#ns-investor-preview .ns-faq{margin-top:28px}
+#ns-investor-preview details{border-bottom:1px solid var(--ns-line);padding:18px 0}
+#ns-investor-preview summary{font-size:15px;font-weight:700;cursor:pointer;list-style-position:outside;margin-left:17px;padding-left:4px}
+#ns-investor-preview details p{margin:13px 0 0 21px;font-size:14px;color:var(--ns-muted);max-width:700px}
+#ns-investor-preview .ns-contact{background:#102d4b;color:#fff;padding:48px 6%;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+#ns-investor-preview .ns-contact h2{font-size:31px;letter-spacing:-1px;line-height:1.2}
+#ns-investor-preview .ns-contact p{color:#c2d5e9;font-size:15px;margin-top:15px;max-width:470px}
+#ns-investor-preview .ns-contact .ns-eyebrow{color:#8cc7ff}
+#ns-investor-preview .ns-contact-side{justify-self:end}
+#ns-investor-preview .ns-contact-side small{display:block;margin-top:13px;color:#b7cce2;font-size:12px}
+#ns-investor-preview .ns-request{background:#fff;padding:32px 6%;border-bottom:1px solid var(--ns-line)}
+#ns-investor-preview .ns-request[hidden]{display:none}
+#ns-investor-preview .ns-request h3{margin-bottom:12px}
+#ns-investor-preview .ns-formgrid{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:20px 0}
+#ns-investor-preview label{font-size:13px;font-weight:700;display:block}
+#ns-investor-preview input,#ns-investor-preview select{display:block;width:100%;border:1px solid #c9d7e6;border-radius:4px;background:#fff;color:var(--ns-ink);padding:10px;margin-top:6px;min-height:44px;font-size:16px}
+#ns-investor-preview .ns-request p{font-size:13px;color:var(--ns-muted)}
+#ns-investor-preview .ns-footer{display:flex;justify-content:space-between;gap:20px;padding:22px 6%;font-size:12px;color:#60768e;flex-wrap:wrap;background:#fff}
+#ns-investor-preview :focus-visible{outline:3px solid #5a9dff;outline-offset:4px}
+@media(max-width:600px){#ns-investor-preview .ns-header{align-items:flex-start;flex-direction:column;gap:15px}#ns-investor-preview .ns-nav{gap:18px}#ns-investor-preview .ns-hero{padding:44px 6%;min-height:450px}#ns-investor-preview .ns-shade{background:rgba(6,27,50,.79)}#ns-investor-preview .ns-three,#ns-investor-preview .ns-roadmap,#ns-investor-preview .ns-team,#ns-investor-preview .ns-contact,#ns-investor-preview .ns-formgrid{grid-template-columns:1fr}#ns-investor-preview .ns-section{padding:40px 6%}#ns-investor-preview .ns-contact-side{justify-self:start}#ns-investor-preview .ns-stage{padding-bottom:15px}#ns-investor-preview .ns-three{gap:24px}#ns-investor-preview h1{letter-spacing:-1.3px}#ns-investor-preview .ns-nav button{min-height:44px}}
+
+
+html{scroll-behavior:smooth} .home header{gap:24px}.home nav{flex-wrap:nowrap;justify-content:flex-end;max-width:none;flex:0 0 auto;gap:18px;padding:5px 5px 5px 20px}.home nav>*{flex-shrink:0;white-space:nowrap}.home nav .contact-link{padding:0}.home nav .faq{height:40px}.home .brand{flex-shrink:0}
+@media(max-width:1100px){.home nav .stealth{display:none}.home nav{gap:14px}}
+.home nav a{font-size:13px;text-decoration:none;color:#123b67;font-weight:700;min-height:38px;display:inline-flex;align-items:center}
+.home main p{max-width:480px;font-size:clamp(16px,1.45vw,22px);letter-spacing:-.02em}
+
+
+
+#content .idphoto input{height:auto;padding:9px}
+#ns-investor-preview{font-family:Inter,Arial,sans-serif}#ns-investor-preview .ns-section{max-width:1400px;margin:auto}
+#ns-investor-preview .ns-icon{font-size:24px;font-weight:700}
+#ns-investor-preview .ns-contact{max-width:none}#ns-investor-preview summary{display:list-item}#ns-investor-preview summary:after{content:none}
+#ns-investor-preview section{scroll-margin-top:22px}#ns-investor-preview .ns-footer{margin:0;flex-direction:row}
+@media(max-width:760px){.home header{align-items:flex-start;flex-direction:column;gap:16px}.home nav{width:100%;max-width:none;justify-content:space-between;gap:8px;border:1px solid #ffffffa3;border-radius:24px;background:#ffffffb8;padding:5px 5px 5px 14px}.home nav .stealth{display:none}.home nav a{font-size:12px;min-height:32px}.home nav .faq{font-size:12px;height:32px}.home main{margin-top:28px}.home .links{gap:10px;flex-wrap:wrap}}
+@media(max-width:430px){.home nav{gap:4px;padding-left:10px}.home nav a{font-size:10px}.home nav .faq{font-size:10px;padding:0 9px;gap:5px}.home nav .faq svg{width:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

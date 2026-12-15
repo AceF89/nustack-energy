@@ -33,13 +33,7 @@ function previewNDA(){
 }
 $('#nda').onclick=previewNDA
 $('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<h3>Meeting requests</h3><p>NuStack Energy Inc. uses your contact details and requested time to coordinate a meeting. We use your signed agreement and photo ID to review your identity before sharing confidential material.</p><h3>Documents and identification</h3><p>Your photo is resized on this device. When you send your request, our intake service attaches it to the signed PDF. The owner can access and download the encrypted submission through a private inbox. Records remain there until the owner deletes them.</p><p>For access or deletion requests, contact <a href="mailto:'+inbox+'">'+inbox+'</a>. Do not email sensitive documents.</p><h3>Site access</h3><p>Our VPS hosts this public website and may record connection information. Our separate intake service processes meeting requests and signed documents. We use no advertising trackers.</p>',[['Close',closeModal]])
-$('.faq').onclick=()=>panel('Investor relations','Investor FAQ',[
- ['How do I request a meeting?','Choose a preferred time in U.S. Central time and enter your contact details. Sign the NDA and attach a photo of your driver’s license or state ID. We’ll confirm availability by email.'],
- ['When can I see the pitch deck?','We discuss approved materials privately once all required signatures, identity checks and disclosure approvals are in place.'],
- ['How do I sign the NDA?','Select Sign NDA after entering your details. Initial pages 1–4, then sign page 5 and attach your ID. If you name a firm, you must also have authority to sign for it. '+pdf],
- ['Can I invite a partner or adviser?','Request approval before including anyone else. Additional attendees may need their own NDA.'],
- ['Is this a NuStack facility?','The animation is a fictional illustration. It shows no actual NuStack facility or technical design.']
-].map(([q,a],i)=>'<details '+(!i?'open':'')+'><summary>'+q+'</summary><p>'+a+'</p></details>').join(''),[['Close',closeModal],['Schedule a meeting',start]])
+$('.faq').onclick=()=>panel('Investor relations','Investor FAQ',[["What is NuStack developing?", "NuStack is developing micro modular nuclear power reactors for demanding industrial applications. We share detailed technical information through approved private discussions."], ["Why is NuStack operating in stealth?", "We are protecting proprietary work while evaluating the technical, commercial and regulatory foundations of the company. This page introduces our focus and approach without disclosing sensitive development details."], ["What stage is the company at?", "We are in early-stage development. The current focus is concept evaluation, industrial and commercial diligence, and regulatory planning. NuStack does not have an operating commercial reactor."], ["How can investors learn more?", "Choose a preferred meeting time, enter your contact details, and complete the NDA and identity steps. Our team will review your request and confirm availability by email."], ["What role will AI play?", "We plan to use controlled AI tools to support engineering knowledge, documentation and workflow efficiency. Qualified people remain responsible for technical decisions; AI is not presented as autonomous reactor control."]].map(([q,a],i)=>'<details '+(!i?'open':'')+'><summary>'+q+'</summary><p>'+a+'</p></details>').join(''),[['Close',closeModal],['Schedule a meeting',start]])
 function start(){
  clear()
  const us=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date())
@@ -67,7 +61,7 @@ function paint(){
  const delta=12*(y-state.first.getFullYear())+mo-state.first.getMonth()
  $('#prev').disabled=delta<=0;$('#next').disabled=delta>=3
  $('#month').textContent=fmt(m,{month:'long',year:'numeric'})
- grid.innerHTML=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>'<span>'+d+'</span>').join('')+'<span></span>'.repeat(m.getDay())
+ grid.innerHTML=['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>'<span>'+d+'</span>').join('')+'<span></span>'.repeat(new Date(y,mo,1).getDay())
  for(let i=1;i<=new Date(y,mo+1,0).getDate();i++){
   let d=new Date(y,mo,i,12),b=document.createElement('button')
   b.textContent=i;b.disabled=d<state.first||[0,6].includes(d.getDay())
