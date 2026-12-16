@@ -46,7 +46,7 @@ function start(){
 }
 $('.book').onclick=start
 function calendar(){
- panel(1,'Select a time','<p>30-minute meeting · U.S. Central Time (CT)</p><p class="note">Choose a preferred time. We’ll confirm availability by email.</p><div class="row month"><button class="round" id="prev" aria-label="Previous month">'+previousIcon+'</button><span id="month"></span><button class="round" id="next" aria-label="Next month">'+nextIcon+'</button></div><div class="dates"></div><h3 id="day" aria-live="polite"></h3><label for="meeting-time">Preferred time</label><select id="meeting-time" class="meeting-time" required><option value="">Choose a time</option></select>',[['Continue',details]])
+ panel(1,'Select a time','<p>1-hour meeting · U.S. Central Time (CT)</p><p class="note">Choose a preferred time. We’ll confirm availability by email.</p><div class="row month"><button class="round" id="prev" aria-label="Previous month">'+previousIcon+'</button><span id="month"></span><button class="round" id="next" aria-label="Next month">'+nextIcon+'</button></div><div class="dates"></div><h3 id="day" aria-live="polite"></h3><label for="meeting-time">Preferred time</label><select id="meeting-time" class="meeting-time" required><option value="">Choose a time</option></select>',[['Continue',details]])
  $('#prev').onclick=()=>change(-1);$('#next').onclick=()=>change(1)
  paint()
 }
@@ -74,7 +74,7 @@ function paint(){
  $('#day').textContent=longDate()+' · U.S. Central Time (CT)'
  const select=$('#meeting-time')
  select.replaceChildren(new Option('Choose a time',''))
- for(let minutes=7*60;minutes<=20*60;minutes+=30){
+ for(let minutes=7*60;minutes<=20*60;minutes+=60){
   const hour=Math.floor(minutes/60),time=(hour%12||12)+':'+String(minutes%60).padStart(2,'0')+' '+(hour<12?'AM':'PM')
   select.append(new Option(time,time))
  }
@@ -126,7 +126,7 @@ function prefill(){
 }
 function review(){
  const sections=agreement.map(([title,terms],i)=>'<section class="nda-section"><div class="nda-section-label">SECTION '+(i+1)+' OF '+agreement.length+'</div><h3>'+title+'</h3>'+terms.map(([heading,p])=>(heading?'<h4>'+heading+'</h4>':'')+p.split('\n').map(line=>'<p>'+line+'</p>').join('')).join('')+'</section>').join('')
- panel(3,'Review & sign your NDA','<div class="meeting-summary">'+when()+' · 30 minutes</div><p class="nda-reading-note">Read the full agreement below, then add your signature and photo ID at the end.</p><div class="nda-document">'+sections+'</div><section class="investor-review" aria-label="Your investor details"><h3>Your investor details</h3>'+prefill()+'</section><div class="sign-divider"><span>COMPLETE YOUR REQUEST</span><h3>Signature & identification</h3><p>Signing as <strong>'+escapeText(state.values.person)+'</strong>'+(state.values.firm?' · '+escapeText(state.values.firm):'')+'.</p></div><form class="signline" method="post" autocomplete="off">'+signatureBlock()+'<button type="submit" hidden></button></form><p id="result" role="status"></p>',[['Back',details],['Submit meeting request',submitForm]])
+ panel(3,'Review & sign your NDA','<div class="meeting-summary">'+when()+' · 1 hour</div><p class="nda-reading-note">Read the full agreement below, then add your signature and photo ID at the end.</p><div class="nda-document">'+sections+'</div><section class="investor-review" aria-label="Your investor details"><h3>Your investor details</h3>'+prefill()+'</section><div class="sign-divider"><span>COMPLETE YOUR REQUEST</span><h3>Signature & identification</h3><p>Signing as <strong>'+escapeText(state.values.person)+'</strong>'+(state.values.firm?' · '+escapeText(state.values.firm):'')+'.</p></div><form class="signline" method="post" autocomplete="off">'+signatureBlock()+'<button type="submit" hidden></button></form><p id="result" role="status"></p>',[['Back',details],['Submit meeting request',submitForm]])
  wireSignature($('dialog form'))
 }
 function signatureBlock(){
@@ -207,7 +207,7 @@ async function sendMeeting(s,f){
   const {title,initials,firmInitials,signature,firmSignature,authorized,consent,time,kind,ticket}=s
   const day=[s.day.getFullYear(),s.day.getMonth()+1,s.day.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
   const body=new FormData()
-  body.set('details',JSON.stringify({name,email,phone,firm,title,initials,firmInitials,signature,firmSignature,authorized,consent,attach:!!s.photo,day,time,kind,ticket,offset:new Date().getTimezoneOffset(),version:'NuStack-20261216-2'}))
+  body.set('details',JSON.stringify({name,email,phone,firm,title,initials,firmInitials,signature,firmSignature,authorized,consent,attach:!!s.photo,day,time,kind,ticket,offset:new Date().getTimezoneOffset(),version:'NuStack-20261216-3'}))
   body.set('photo',s.photo,'identification.jpg')
   const res=await fetch(intakeURL+'/api/submit',{...opts,method:'POST',body})
   const result=await res.json()
@@ -226,5 +226,5 @@ async function sendMeeting(s,f){
 function finish(){
  const date=when()
  clear();state.meeting=true
- panel('Meeting request','Thank you for reaching out!','<p>A member of our team will review your request promptly and email you shortly to confirm your meeting time and provide a Zoom meeting link. Thank you for your interest in NuStack Energy!</p><div class="success">'+date+' · 30 minutes</div>',[])
+ panel('Meeting request','Thank you for reaching out!','<p>A member of our team will review your request promptly and email you shortly to confirm your meeting time and provide a Zoom meeting link. Thank you for your interest in NuStack Energy!</p><div class="success">'+date+' · 1 hour</div>',[])
 }
