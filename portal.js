@@ -38,7 +38,7 @@ function start(){
  clear()
  const us=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date())
  const parts=Object.fromEntries(us.map(o=>[o.type,+o.value]))
- const tomorrow=new Date(parts.year,parts.month-1,parts.day+1,12)
+ const tomorrow=new Date(parts.year,parts.month-1,parts.day+2,12)
  while([0,6].includes(tomorrow.getDay())) tomorrow.setDate(tomorrow.getDate()+1)
  state={meeting:true,first:tomorrow,day:tomorrow,month:new Date(tomorrow.getFullYear(),tomorrow.getMonth(),1,12),time:'',values:{}}
  calendar()
