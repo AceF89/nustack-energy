@@ -46,7 +46,7 @@ function start(){
 }
 $('.book').onclick=start
 function calendar(){
- panel(1,'Select a time','<p>30 min · U.S. Central time</p><p class="note">Choose a preferred time. We’ll confirm availability by email.</p><div class="row month"><button class="round" id="prev" aria-label="Previous month">'+previousIcon+'</button><span id="month"></span><button class="round" id="next" aria-label="Next month">'+nextIcon+'</button></div><div class="dates"></div><h3 id="day" aria-live="polite"></h3><div class="slots"></div>',[['Continue',details]])
+ panel(1,'Select a time','<p>30-minute meeting · U.S. Central Time (CT)</p><p class="note">Choose a preferred time. We’ll confirm availability by email.</p><div class="row month"><button class="round" id="prev" aria-label="Previous month">'+previousIcon+'</button><span id="month"></span><button class="round" id="next" aria-label="Next month">'+nextIcon+'</button></div><div class="dates"></div><h3 id="day" aria-live="polite"></h3><label for="meeting-time">Preferred time</label><select id="meeting-time" class="meeting-time" required><option value="">Choose a time</option></select>',[['Continue',details]])
  $('#prev').onclick=()=>change(-1);$('#next').onclick=()=>change(1)
  paint()
 }
@@ -56,7 +56,7 @@ function change(dir){
  state.time='';paint()
 }
 function longDate(){return fmt(state.day,{weekday:'long',month:'long',day:'numeric'})}
-function when(){return longDate()+', '+state.day.getFullYear()+' · '+state.time+' CT'}
+function when(){return longDate()+', '+state.day.getFullYear()+' · '+state.time+' · U.S. Central Time (CT)'}
 function paint(){
  const m=state.month,y=m.getFullYear(),mo=m.getMonth(),grid=$('.dates')
  const delta=12*(y-state.first.getFullYear())+mo-state.first.getMonth()
@@ -71,14 +71,15 @@ function paint(){
   b.onclick=()=>{state.day=d;state.time='';paint();$('.dates [aria-pressed=true]').focus({preventScroll:true})}
   grid.append(b)
  }
- $('#day').textContent=longDate()
- $('.slots').replaceChildren()
- for(const time of ['9:30 AM','11:00 AM','1:30 PM','3:00 PM']){
-  let b=document.createElement('button')
-  b.textContent=time;b.setAttribute('aria-pressed',time===state.time)
-  b.onclick=()=>{state.time=time;$('.slots [aria-pressed=true]')?.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');actions.lastChild.disabled=false}
-  $('.slots').append(b)
+ $('#day').textContent=longDate()+' · U.S. Central Time (CT)'
+ const select=$('#meeting-time')
+ select.replaceChildren(new Option('Choose a time',''))
+ for(let minutes=7*60;minutes<=20*60;minutes+=30){
+  const hour=Math.floor(minutes/60),time=(hour%12||12)+':'+String(minutes%60).padStart(2,'0')+' '+(hour<12?'AM':'PM')
+  select.append(new Option(time,time))
  }
+ select.value=state.time
+ select.onchange=()=>{state.time=select.value;actions.lastChild.disabled=!state.time}
  actions.lastChild.disabled=!state.time
 }
 const intakeURL='https://nustack-intake.indigoturaco.chatgpt.site'
