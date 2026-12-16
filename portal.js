@@ -12,8 +12,8 @@ let state={},focusBefore
 function clear(){clearTimeout(state.timer);if(state.preview)URL.revokeObjectURL(state.preview);state.controller?.abort();state={};bodyView.replaceChildren();actions.replaceChildren()}
 function closeModal(){dialog.close();clear();focusBefore?.focus({preventScroll:true})}
 $('#close').onclick=closeModal
-dialog.oncancel=e=>{e.preventDefault();closeModal()}
-dialog.onclick=e=>{if(e.target===dialog)closeModal()}
+dialog.oncancel=e=>{e.preventDefault();if(!state.meeting)closeModal()}
+dialog.onclick=e=>{if(e.target===dialog&&!state.meeting)closeModal()}
 function panel(kind,title,html,buttons){
  if(!dialog.open)focusBefore=document.activeElement
  $('#category').textContent=typeof kind==='number'?'Meeting request  /  '+kind+' of 3':kind
@@ -32,7 +32,7 @@ function previewNDA(){
  panel('NuStack Energy Inc.','Investor NDA','<div class="row ndalinks">'+pdf+download+'</div>'+ndaSteps+'<article>'+textOfNDA+'</article>',[['Close',closeModal],['Schedule a meeting',start]])
 }
 $('#nda').onclick=previewNDA
-$('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<h3>Meeting requests</h3><p>NuStack Energy Inc. uses your contact details and requested time to coordinate a meeting. We use your signed agreement and photo ID to review your identity before sharing confidential material.</p><h3>Documents and identification</h3><p>Your photo is resized on this device. When you send your request, our intake service attaches it to the signed PDF. The owner can access and download the encrypted submission through a private inbox. Records remain there until the owner deletes them.</p><p>For access or deletion requests, contact <a href="mailto:'+inbox+'">'+inbox+'</a>. Do not email sensitive documents.</p><h3>Site access</h3><p>Our VPS hosts this public website and may record connection information. Our separate intake service processes meeting requests and signed documents. We use Google Analytics to measure visits to our public pages and openings of the meeting calendar. Google may process cookies and device and usage information. We do not send your contact form contents, signed NDA or ID documents in our analytics events. Advertising personalization is disabled. Learn more at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google’s privacy information</a>.</p>',[['Close',closeModal]])
+$('#privacy').onclick=()=>panel('NuStack Energy Inc.','Privacy','<h3>Meeting requests</h3><p>NuStack Energy Inc. uses your contact details and requested time to coordinate a meeting. We use your signed agreement and photo ID to review your identity before sharing confidential material.</p><h3>Documents and identification</h3><p>Your photo is resized on this device. When you send your request, our intake service attaches it to the signed PDF. The owner can access and download the encrypted submission through a private inbox. A copy of the signed PDF, including the uploaded ID, is also emailed to info@nustackenergy.com and nick@nustackenergy.com for review. Inbox records remain until the owner deletes them; email copies are retained separately.</p><p>For access or deletion requests, contact <a href="mailto:'+inbox+'">'+inbox+'</a>. Do not email sensitive documents.</p><h3>Site access</h3><p>Our VPS hosts this public website and may record connection information. Our separate intake service processes meeting requests and signed documents. We use Google Analytics to measure visits to our public pages and openings of the meeting calendar. Google may process cookies and device and usage information. We do not send your contact form contents, signed NDA or ID documents in our analytics events. Advertising personalization is disabled. Learn more at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google’s privacy information</a>.</p>',[['Close',closeModal]])
 $('.faq').onclick=()=>panel('Investor relations','Investor FAQ',[["What is NuStack developing?", "NuStack is developing micro modular nuclear power reactors for demanding industrial applications. We share detailed technical information through approved private discussions."], ["Why is NuStack operating in stealth?", "We are protecting proprietary work while evaluating the technical, commercial and regulatory foundations of the company. This page introduces our focus and approach without disclosing sensitive development details."], ["What stage is the company at?", "We are in early-stage development. The current focus is concept evaluation, industrial and commercial diligence, and regulatory planning. NuStack does not have an operating commercial reactor."], ["How can investors learn more?", "Choose a preferred meeting time, enter your contact details, and complete the NDA and identity steps. Our team will review your request and confirm availability by email."], ["What role will AI play?", "We plan to use controlled AI tools to support engineering knowledge, documentation and workflow efficiency. Qualified people remain responsible for technical decisions; AI is not presented as autonomous reactor control."]].map(([q,a],i)=>'<details '+(!i?'open':'')+'><summary>'+q+'</summary><p>'+a+'</p></details>').join(''),[['Close',closeModal],['Schedule a meeting',start]])
 function start(){
  clear()
@@ -40,13 +40,13 @@ function start(){
  const parts=Object.fromEntries(us.map(o=>[o.type,+o.value]))
  const tomorrow=new Date(parts.year,parts.month-1,parts.day+1,12)
  while([0,6].includes(tomorrow.getDay())) tomorrow.setDate(tomorrow.getDate()+1)
- state={first:tomorrow,day:tomorrow,month:new Date(tomorrow.getFullYear(),tomorrow.getMonth(),1,12),time:'',values:{}}
+ state={meeting:true,first:tomorrow,day:tomorrow,month:new Date(tomorrow.getFullYear(),tomorrow.getMonth(),1,12),time:'',values:{}}
  calendar()
  if(typeof window.trackNuStackCalendarOpen==='function') window.trackNuStackCalendarOpen()
 }
 $('.book').onclick=start
 function calendar(){
- panel(1,'Select a time','<p>30 min · U.S. Central time</p><p class="note">Choose a preferred time. We’ll confirm availability by email.</p><div class="row month"><button class="round" id="prev" aria-label="Previous month">'+previousIcon+'</button><span id="month"></span><button class="round" id="next" aria-label="Next month">'+nextIcon+'</button></div><div class="dates"></div><h3 id="day" aria-live="polite"></h3><div class="slots"></div>',[['Cancel',closeModal],['Continue',details]])
+ panel(1,'Select a time','<p>30 min · U.S. Central time</p><p class="note">Choose a preferred time. We’ll confirm availability by email.</p><div class="row month"><button class="round" id="prev" aria-label="Previous month">'+previousIcon+'</button><span id="month"></span><button class="round" id="next" aria-label="Next month">'+nextIcon+'</button></div><div class="dates"></div><h3 id="day" aria-live="polite"></h3><div class="slots"></div>',[['Continue',details]])
  $('#prev').onclick=()=>change(-1);$('#next').onclick=()=>change(1)
  paint()
 }
@@ -114,7 +114,7 @@ function details(){
   const basis=JSON.stringify([state.values,when()])
   if(basis!==state.basis){
    if(state.preview)URL.revokeObjectURL(state.preview)
-   Object.assign(state,{basis,initials:['','','',''],firmInitials:firm?['','','','']:[],signature:'',firmSignature:'',title:'',authorized:false,consent:false,attach:false,kind:'Driver’s license',photo:null,preview:null,ticket:state.basis?null:state.ticket})
+   Object.assign(state,{basis,initials:['','','',''],firmInitials:firm?['','','','']:[],signature:'',firmSignature:'',title:'',authorized:false,consent:false,kind:'Driver’s license',photo:null,preview:null,ticket:state.basis?null:state.ticket})
   }
   review(0)
  }
@@ -150,8 +150,8 @@ function signatureBlock(){
  return '<h3>Personal signature</h3><label>Type your full name to sign<input required id="signature" class="ink" maxlength="70"></label>'+
  (state.values.firm?'<h3>Firm signature</h3><label>Your title at '+escapeText(state.values.firm)+'<input id="titleAtFirm" required maxlength="45"></label><label>Type your full name to sign for the firm<input required id="firmSignature" class="ink" maxlength="70"></label><label class="check"><input type="checkbox" id="authorized" required>I am authorized to sign for this firm.</label>':'')+
  '<label class="check"><input type="checkbox" id="consent" required>I have read the NDA, agree to its terms and adopt my typed name as my electronic signature in each capacity shown above.</label>'+
- '<div class="idphoto"><label>Driver’s license or state ID<select id="kind"><option>Driver’s license</option><option>State ID</option></select></label><label>Upload a photo of the front<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">JPG, PNG or WebP · Up to 12 MB</p><img id="preview" alt="Selected ID" hidden><p class="hint" id="imageStatus" role="status"></p><label class="check"><input type="checkbox" required id="attach">Attach this photo to my signed PDF for NuStack’s private review.</label></div>'+
- '<p class="legal">Your signed PDF and ID go to NuStack’s private inbox. NuStack will review and countersign separately. <a href="'+intakeURL+'/signudoc-license.txt" target="_blank" rel="noopener">SignuDoc license</a></p>'
+ '<div class="idphoto"><label>Driver’s license or state ID<select id="kind"><option>Driver’s license</option><option>State ID</option></select></label><label>Upload a photo of the front<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="hint">JPG, PNG or WebP · Up to 12 MB</p><img id="preview" alt="Selected ID" hidden><p class="hint" id="imageStatus" role="status"></p></div>'+
+ '<p class="legal">Your signed PDF, including your uploaded ID, goes to NuStack’s private inbox and is emailed to info@nustackenergy.com and nick@nustackenergy.com. NuStack will review and countersign separately. <a href="'+intakeURL+'/signudoc-license.txt" target="_blank" rel="noopener">SignuDoc license</a></p>'
 }
 async function compressPhoto(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024)throw Error()
@@ -169,10 +169,10 @@ async function compressPhoto(file){
 }
 function wireSignature(f){
  const s=state,button=actions.lastChild
- const controls={signature:'signature',firmSignature:'firmSignature',titleAtFirm:'title',authorized:'authorized',consent:'consent',attach:'attach',kind:'kind'}
+ const controls={signature:'signature',firmSignature:'firmSignature',titleAtFirm:'title',authorized:'authorized',consent:'consent',kind:'kind'}
  const photo=$('#photo'),preview=$('#preview'),msg=$('#imageStatus')
  function refresh(){
-  button.disabled=!!s.controller||!s.photo||!s.consent||!s.attach||!s.signature||(!!s.values.firm&&(!s.authorized||!s.title||!s.firmSignature))
+  button.disabled=!!s.controller||!s.photo||!s.consent||!s.signature||(!!s.values.firm&&(!s.authorized||!s.title||!s.firmSignature))
   if(s.preview){preview.src=s.preview;preview.hidden=false;msg.textContent='Photo ready to attach.'}
  }
  for(const [id,k] of Object.entries(controls)){
@@ -185,7 +185,7 @@ function wireSignature(f){
   if(!photo.files.length)return
   if(s.preview)URL.revokeObjectURL(s.preview)
   s.preview=s.photo=null;preview.hidden=true;preview.removeAttribute('src')
-  s.attach=$('#attach').checked=false;msg.className='hint';msg.textContent='Preparing image…';refresh()
+  msg.className='hint';msg.textContent='Preparing image…';refresh()
   const file=photo.files[0]
   try{
    const blob=await compressPhoto(file)
@@ -221,10 +221,10 @@ async function sendMeeting(s,f){
    s.ticket=(await res.json()).ticket
   }
   const {person:name,email,phone,firm}=s.values
-  const {title,initials,firmInitials,signature,firmSignature,authorized,consent,attach,time,kind,ticket}=s
+  const {title,initials,firmInitials,signature,firmSignature,authorized,consent,time,kind,ticket}=s
   const day=[s.day.getFullYear(),s.day.getMonth()+1,s.day.getDate()].map(n=>String(n).padStart(2,'0')).join('-')
   const body=new FormData()
-  body.set('details',JSON.stringify({name,email,phone,firm,title,initials,firmInitials,signature,firmSignature,authorized,consent,attach,day,time,kind,ticket,offset:new Date().getTimezoneOffset(),version:'NuStack-20261213-1'}))
+  body.set('details',JSON.stringify({name,email,phone,firm,title,initials,firmInitials,signature,firmSignature,authorized,consent,attach:!!s.photo,day,time,kind,ticket,offset:new Date().getTimezoneOffset(),version:'NuStack-20261213-1'}))
   body.set('photo',s.photo,'identification.jpg')
   const res=await fetch(intakeURL+'/api/submit',{...opts,method:'POST',body})
   const result=await res.json()
@@ -243,6 +243,6 @@ async function sendMeeting(s,f){
 function finish(){
  const date=when()
  clear()
- panel('Meeting request received','Thank you!','<p>One of our team members is looking forward to connecting with you soon!</p><div class="success">'+date+' · 30 minutes</div><p class="hint">We’ll follow up to confirm your time.</p>',[['Done',closeModal]])
- state.timer=setTimeout(closeModal,7000)
+ state.meeting=true
+ panel('Meeting request received','Thank you!','<p>One of our team members is looking forward to connecting with you soon!</p><div class="success">'+date+' · 30 minutes</div><p class="hint">We’ll follow up to confirm your time.</p>',[])
 }
